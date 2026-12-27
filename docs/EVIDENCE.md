@@ -112,3 +112,11 @@ Ran node --test tests/benchmark.test.mjs tests/review.test.mjs with AUDIT=1. All
 - Reasoning effort — High recommended. Actual setting unverified.
 - Why — Verify repository access and avoid exposing the local commit email before public publication.
 - Outcome — GitHub returned HTTP 401 for the saved credential and Git rejected authentication. Device sign-in did not return a code during the checks. The local history uses an email not listed on the public profile. Publication, Pages deployment and live input checks are pending.
+
+### Ship completion
+
+- Task — Published the [public repository](https://github.com/shreearchita/build-failure-explainer) and enabled [GitHub Pages](https://shreearchita.github.io/build-failure-explainer/) from the root of main after GitHub sign-in and user approval of Git Credential Manager.
+- Model — GPT-6.2 Sol. High reasoning effort recommended. Actual setting unverified.
+- Why — Preserve local history while keeping the private commit email out of the public copy and verify the deployed app.
+- Outcome — Recreated all 21 existing commits in a separate publishing copy using GitHub noreply author and committer addresses. Verified identical file trees for each commit before pushing. GitHub Pages built fe6fb16. All five served app files returned HTTP 200 and matched the publishing copy after newline normalization.
+- Live checks — Headless Chrome loaded the public URL and exercised both input paths with a synthetic clipboard event and a UTF-8 File selection event. Both produced the same high-confidence compile report, cited exact masked line 3 including whitespace, and hid the dummy token. Clear removed the report. Native clipboard permissions and the system file dialog were outside these checks.
