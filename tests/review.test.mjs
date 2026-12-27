@@ -27,3 +27,24 @@ test('ignore incidental mentions, successful counts and configured limits', () =
   ].join('\n');
   assert.equal(diagnose(prepareLog(raw)).category, 'unknown');
 });
+test('redact command flags, punctuation and multiline secrets without shifting citations', () => {
+  const raw = [
+    'curl --token dummy1 --password "dummy2 words"',
+    'mvn -Dpassword=dummy3,dummy4 -DapiKey=dummy5;dummy6',
+    'api_token="dummy7',
+    'dummy8 words"',
+    'private_key: |',
+    '  dummy9',
+    '  dummy10',
+    '[INFO] normal output',
+    '<password>dummy11</password>',
+    'curl -u sample:dummy12 https://example.org',
+    'https://sample:dummy13@example.org',
+    '[ERROR] /src/Example.java:[8,1] incompatible types'
+  ].join('\r\n');
+  const lines = prepareLog(raw);
+  assert.doesNotMatch(JSON.stringify(lines), /dummy/);
+  assert.equal(lines.length, 12);
+  assert.equal(lines[7].text, '[INFO] normal output');
+  assert.deepEqual(diagnose(lines).evidence, [lines[11]]);
+});
