@@ -22,12 +22,16 @@ jobs:
         with:
           node-version: '26.15.0'
 
+      - name: Build static site
+        run: node scripts/build.mjs
+
       - name: Run benchmark and regression tests
         run: node --test tests/benchmark.test.mjs tests/review.test.mjs
 
       - name: Run headless Chrome checks
         env:
           CHROME_BIN: google-chrome
+          APP_DIR: dist
         run: |
           "$CHROME_BIN" --version
           node tests/browser.mjs

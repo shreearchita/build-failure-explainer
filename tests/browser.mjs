@@ -3,14 +3,17 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { once } from 'node:events';
 
 const chrome = process.env.CHROME_BIN || 'chrome';
 const assets = new Map();
 for (const name of ['index.html', 'style.css', 'app.mjs', 'input.mjs', 'diagnosis.mjs',
   'tests/fixtures.mjs', 'tests/browser-page.mjs']) {
-  const text = await readFile(new URL('../' + name, import.meta.url), 'utf8');
+  const path = process.env.APP_DIR && !name.startsWith('tests/')
+    ? resolve(process.env.APP_DIR, name)
+    : new URL('../' + name, import.meta.url);
+  const text = await readFile(path, 'utf8');
   assets.set('/' + name, text);
 }
 assets.set('/index.html', assets.get('/index.html').replace('</body>',
