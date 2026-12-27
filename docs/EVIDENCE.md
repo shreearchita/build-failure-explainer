@@ -74,3 +74,25 @@ Run node tests/browser.mjs with CHROME_BIN set to the Chrome executable. Headles
 All 35 synthetic paste and file event pairs produced identical reports. Each report included the required fields and exact masked evidence. Checks covered credentials, tokens, email, IPv4, IPv6, inert markup, invalid UTF-8, empty input, replacement and clearing. The Node checks also covered multiline private keys. The browser observed no additional page resource requests after loading and no entries in local or session storage, cookies, IndexedDB or Cache Storage at the end of the run.
 
 The browser checks used synthetic DOM events. Native clipboard permissions, the operating system file picker and other browsers remain unverified. The masking samples cannot establish coverage of arbitrary secrets.
+
+## Review
+
+- Task — After Test approval, reviewed the four missed diagnoses, masking, keyboard navigation and narrow layouts. Added regression checks and reran the benchmark and Chrome suite.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — High recommended. Actual setting unverified.
+- Why — Recover actionable diagnostics while preserving uncertainty for unsupported cases, prevent exposed credentials and make evidence easier to read and navigate.
+- Outcome — Review checks passed. Awaiting approval.
+
+### Diagnosis and masking
+
+The original 31/35 Test result stands. After inspecting the misses, added rules for incompatible Java types (C4), nonzero test errors with zero failures (T5), exhausted disk space (I5) and Java TimeoutException (L5). T5 uses medium confidence because the count does not establish the underlying exception. Reviewed the four revised explanations and suggested checks against the cited lines.
+
+The rerun on the same fixtures scored 35/35, including all five unknowns. All 36 excerpts matched the masked reference and all 35 reports cited the preselected lines. This measures regression coverage after the fixes. It is not an independent accuracy estimate.
+
+Reproduced leaks in command flags, values containing punctuation, multiline quoted and indented values, XML credentials and curl user credentials. Added masking and tests for these formats. Multiline replacements preserve line numbers. Pattern matching can still miss unlabeled secrets or unusual formats and can hide adjacent text in unquoted values.
+
+### Keyboard and layout
+
+Added a visible focus outline and made the full log a named, keyboard-focusable scroll region. At 320 CSS pixels the evidence text previously had only 177 pixels of width. The layout now stacks line numbers above excerpts on narrow screens.
+
+Ran node --test tests/benchmark.test.mjs tests/review.test.mjs with AUDIT=1. All five tests passed. Ran node tests/browser.mjs with CHROME_BIN set to Chrome 159.0.8154.113. All 35 paste/file pairs and privacy checks passed. Chrome keyboard events verified forward and reverse Tab navigation, visible focus, Enter to expand, End to scroll and Space to clear. Widths of 320, 390 and 768 CSS pixels passed the layout checks with a long unbroken diagnostic and no horizontal page overflow. These were headless checks. Physical mobile devices, screen readers and native clipboard and file dialogs remain unverified.
