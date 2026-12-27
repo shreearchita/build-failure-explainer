@@ -14,6 +14,12 @@ const rules = [
   },
   {
     category: 'compile',
+    pattern: /^(?:\[ERROR\]\s+.*\.java:\[\d+,\d+\]\s*|.*\.java:\d+:\s*error:\s*)incompatible types\b/i,
+    cause: 'The Java compiler found incompatible types.',
+    fix: 'Compare the expected type with the value being assigned or passed at the reported location.'
+  },
+  {
+    category: 'compile',
     pattern: /^\[ERROR\]\s+(?:COMPILATION ERROR|.*maven-compiler-plugin:\S+.*\bCompilation failure)\b/i,
     cause: 'Maven reported a compilation failure. The specific compiler error is unclear.',
     fix: 'Find the first compiler diagnostic with a source file and line number.',
@@ -24,6 +30,13 @@ const rules = [
     pattern: /^(?:\[ERROR\]\s+)?(?:[\w.$#()\[\]-]+\s+.*?<<< FAILURE!|(?:org\.opentest4j\.AssertionFailedError|java\.lang\.AssertionError|org\.junit\.ComparisonFailure):\s*.*\bexpected\b.*\b(?:actual|but was)\b)/i,
     cause: 'A test reported a failure.',
     fix: 'Inspect the failed test and compare its expected and actual results.'
+  },
+  {
+    category: 'test',
+    pattern: /^\[ERROR\]\s+Tests run:\s*\d+,\s*Failures:\s*0,\s*Errors:\s*[1-9]\d*\b/i,
+    cause: 'The test run reported errors without assertion failures.',
+    fix: 'Inspect the test error stack trace and check the test setup and runtime dependencies.',
+    confidence: 'medium'
   },
   {
     category: 'test',
@@ -59,9 +72,21 @@ const rules = [
   },
   {
     category: 'infra',
+    pattern: /^(?:\[ERROR\]\s+|ERROR:\s*)?(?:java\.(?:io\.IOException|nio\.file\.FileSystemException):\s*.*)?No space left on device\b/i,
+    cause: 'The build ran out of storage space.',
+    fix: 'Check available disk space and quotas on the build worker before retrying.'
+  },
+  {
+    category: 'infra',
     pattern: /^(?:ERROR:\s*)?(?:Cannot contact \S+|Agent \S+ (?:was|is|has been) (?:removed|disconnected|offline)|(?:Lost connection to|Connection was broken with) \S+|hudson\.remoting\.ChannelClosedException\b)/i,
     cause: 'Jenkins reported a problem communicating with a build agent.',
     fix: 'Check the agent status and connection logs around the reported failure.'
+  },
+  {
+    category: 'timeout',
+    pattern: /^(?:\[ERROR\]\s+|Caused by:\s*)?java\.util\.concurrent\.TimeoutException\b/i,
+    cause: 'A Java operation exceeded its time limit.',
+    fix: 'Inspect the timed operation and compare its runtime with the configured deadline.'
   },
   {
     category: 'timeout',
