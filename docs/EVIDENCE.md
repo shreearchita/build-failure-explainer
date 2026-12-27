@@ -96,3 +96,11 @@ Reproduced leaks in command flags, values containing punctuation, multiline quot
 Added a visible focus outline and made the full log a named, keyboard-focusable scroll region. At 320 CSS pixels the evidence text previously had only 177 pixels of width. The layout now stacks line numbers above excerpts on narrow screens.
 
 Ran node --test tests/benchmark.test.mjs tests/review.test.mjs with AUDIT=1. All five tests passed. Ran node tests/browser.mjs with CHROME_BIN set to Chrome 159.0.8154.113. All 35 paste/file pairs and privacy checks passed. Chrome keyboard events verified forward and reverse Tab navigation, visible focus, Enter to expand, End to scroll and Space to clear. Widths of 320, 390 and 768 CSS pixels passed the layout checks with a long unbroken diagnostic and no horizontal page overflow. These were headless checks. Physical mobile devices, screen readers and native clipboard and file dialogs remain unverified.
+
+## Document
+
+- Task — After Review approval, wrote README.md with local setup, a synthetic example, usage, limitations, fixture provenance, benchmark results and test commands.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — Medium recommended. Actual setting unverified.
+- Why — Help readers reproduce the checks and distinguish the initial score from the rerun on known cases.
+- Outcome — Verified README file links and served the page, stylesheet and three JavaScript modules over loopback with Python 3.12.3. All five assets returned HTTP 200 with the expected content types. Reran all five Node tests and the headless Chrome checks successfully. The rerun remained 35/35 with 36 exact citations. Document awaits approval.
