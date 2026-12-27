@@ -2,13 +2,15 @@
 
 [Open the live app](https://shreearchita.github.io/build-failure-explainer/)
 
-Paste a Jenkins Java/Maven console log or choose a local text file. The app identifies a likely failure, suggests what to check and cites the exact masked lines behind each conclusion.
+A failed Jenkins build can bury the first actionable error under routine output and follow-on failures. Paste a Jenkins Java/Maven console log or choose a local text file. The app identifies a likely failure, suggests what to check and cites the exact masked lines behind each conclusion.
 
 **Use only synthetic or open-source logs. Never submit company data.** The app processes logs in browser memory without sending them to a server or model. Pattern-based masking can miss sensitive values.
 
+![Build Failure Explainer showing the compile diagnosis and exact line 3 from the synthetic log below](docs/demo.png)
+
 ## Run locally
 
-The app uses static HTML, CSS and JavaScript modules. There is no build step or package installation. With Python 3 installed, run this command from the repository root.
+The app uses static HTML, CSS and JavaScript modules. You can run it directly without installing packages or compiling code. With Python 3 installed, run this command from the repository root.
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
@@ -46,7 +48,7 @@ Confidence describes the evidence. **High** means a specific diagnostic matched.
 
 ## Benchmark and fixture provenance
 
-[The 35 fixtures](tests/fixtures.mjs) are synthetic excerpts written for this project, five per category including `unknown`. Each has a label, expected evidence lines and review notes. They were committed before scoring in `04b9f99`. The same assistant wrote the rules and fixtures, so these results describe this set only.
+[The 35 fixtures](tests/fixtures.mjs) are synthetic excerpts written for this project, five per category including `unknown`. Each has a label, expected evidence lines and review notes. They were committed before scoring in [815a65f](https://github.com/shreearchita/build-failure-explainer/commit/815a65f). The same assistant wrote the rules and fixtures, so these results describe this set only.
 
 | Run | Correct | Unknown cases correct | Exact masked citations |
 | --- | ---: | ---: | ---: |
@@ -57,14 +59,15 @@ The initial run exceeded the 80% target. It missed a Java type mismatch, a test 
 
 ## Reproduce the checks
 
-Run from the repository root with Node.js. The checks were verified with Node 26.15.0 and Chrome 159.0.8154.113. No npm dependencies are needed.
+Run from the repository root with Node.js. The checks were verified with Node 26.15.0 and Chrome 159.0.8154.113. No npm dependencies are needed. The build checks module syntax and local references, then copies five static files into dist. GitHub Pages serves the same files from the repository root.
 
 ```sh
+node scripts/build.mjs
 node --test tests/benchmark.test.mjs tests/review.test.mjs
 node tests/browser.mjs
 ```
 
-Set `AUDIT=1` to print the benchmark explanations and excerpts. The browser runner uses a temporary Chrome profile and its own loopback server. If Chrome is unavailable as `chrome` on your PATH, set `CHROME_BIN` to the executable path. Here is a PowerShell example.
+Set `APP_DIR=dist` to run the browser checks against the built files as [GitHub Actions](.github/workflows/verify.yml) does. Set `AUDIT=1` to print the benchmark explanations and excerpts. The browser runner uses a temporary Chrome profile and its own loopback server. If Chrome is unavailable as `chrome` on your PATH, set `CHROME_BIN` to the executable path. Here is a PowerShell example.
 
 ```powershell
 $env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
