@@ -48,3 +48,45 @@ test('redact command flags, punctuation and multiline secrets without shifting c
   assert.equal(lines[7].text, '[INFO] normal output');
   assert.deepEqual(diagnose(lines).evidence, [lines[11]]);
 });
+
+test('cite Java syntax diagnostics from Maven and javac before generic summaries', () => {
+  const samples = [
+    "[ERROR] /src/Cart.java:[12,8] ';' expected",
+    "Main.java:9: error: ')' expected",
+    'Main.java:10: error: illegal start of expression',
+    '[ERROR] /src/View.java:[2,3] unclosed string literal',
+    'Main.java:22: error: reached end of file while parsing'
+  ];
+  for (const text of samples) {
+    const result = diagnose(prepareLog('[ERROR] COMPILATION ERROR\n\n' + text));
+    assert.equal(result.category, 'compile');
+    assert.equal(result.confidence, 'high');
+    assert.match(result.cause, /syntax error/);
+    assert.deepEqual(result.evidence, [{ number: 3, text }]);
+  }
+});
+
+test('identify JVM allocation failures without assuming heap exhaustion', () => {
+  const samples = [
+    'java.lang.OutOfMemoryError',
+    '[ERROR] java.lang.OutOfMemoryError: Java heap space',
+    'Caused by: java.lang.OutOfMemoryError: Metaspace',
+    'Exception in thread "main" java.lang.OutOfMemoryError: unable to create native thread'
+  ];
+  for (const text of samples) {
+    const result = diagnose(prepareLog('Started\n' + text + '\nFinished: FAILURE'));
+    assert.equal(result.category, 'infra');
+    assert.match(result.cause, /JVM/);
+    assert.deepEqual(result.evidence, [{ number: 2, text }]);
+  }
+});
+
+test('ignore incidental mentions of syntax and memory errors', () => {
+  const raw = [
+    "[INFO] Example.java:1: error: ';' expected",
+    '+ echo java.lang.OutOfMemoryError',
+    '[INFO] Handling java.lang.OutOfMemoryError in a test',
+    'Finished: FAILURE'
+  ].join('\n');
+  assert.equal(diagnose(prepareLog(raw)).category, 'unknown');
+});

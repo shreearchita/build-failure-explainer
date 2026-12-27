@@ -20,6 +20,12 @@ const rules = [
   },
   {
     category: 'compile',
+    pattern: /^(?:\[ERROR\]\s+.*\.java:\[\d+,\d+\]\s*|(?:\[ERROR\]\s+)?\S+\.java:\d+:\s*error:\s*)(?:'[;(){}\[\],]' expected|illegal start of (?:expression|type)|reached end of file while parsing|unclosed (?:string|character) literal|not a statement)\b/i,
+    cause: 'The Java compiler found a syntax error.',
+    fix: 'Check the reported line and the preceding statement for missing punctuation, unmatched brackets or unterminated literals.'
+  },
+  {
+    category: 'compile',
     pattern: /^\[ERROR\]\s+(?:COMPILATION ERROR|.*maven-compiler-plugin:\S+.*\bCompilation failure)\b/i,
     cause: 'Maven reported a compilation failure. The specific compiler error is unclear.',
     fix: 'Find the first compiler diagnostic with a source file and line number.',
@@ -69,6 +75,12 @@ const rules = [
     pattern: /^\[ERROR\]\s+(?:.*\b(?:is missing|must be defined)\b.*(?:@ line|pom\.xml)|['"](?:dependencies|build|project)\.[^'"]+['"] is missing\b)/i,
     cause: 'Maven reported a missing project setting.',
     fix: 'Check the named field in the POM and any inherited configuration.'
+  },
+  {
+    category: 'infra',
+    pattern: /^(?:\[ERROR\]\s+|ERROR:\s*)?(?:Caused by:\s*|Exception in thread "[^"]+"\s+)?java\.lang\.OutOfMemoryError\b/,
+    cause: 'The JVM could not allocate the memory it needed.',
+    fix: 'Check which JVM failed, its memory limits and peak usage. Use the error detail to distinguish heap, metaspace and native memory pressure.'
   },
   {
     category: 'infra',
