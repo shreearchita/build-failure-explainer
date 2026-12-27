@@ -120,3 +120,12 @@ Ran node --test tests/benchmark.test.mjs tests/review.test.mjs with AUDIT=1. All
 - Why — Preserve local history while keeping the private commit email out of the public copy and verify the deployed app.
 - Outcome — Recreated all 21 existing commits in a separate publishing copy using GitHub noreply author and committer addresses. Verified identical file trees for each commit before pushing. GitHub Pages built fe6fb16. All five served app files returned HTTP 200 and matched the publishing copy after newline normalization.
 - Live checks — Headless Chrome loaded the public URL and exercised both input paths with a synthetic clipboard event and a UTF-8 File selection event. Both produced the same high-confidence compile report, cited exact masked line 3 including whitespace, and hid the dummy token. Clear removed the report. Native clipboard permissions and the system file dialog were outside these checks.
+
+## Automate
+
+- Task — After Ship approval, added [GitHub Actions checks](../.github/workflows/verify.yml) for pushes and pull requests.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — Medium recommended. Actual setting unverified.
+- Why — Catch regressions in classification, masking, citations and browser behavior before changes reach the live site.
+- Outcome — The workflow uses Ubuntu 24.04, Node 26.15.0 and the runner's installed Chrome. It pins the checkout and Node setup actions to commit hashes, grants read-only repository access and runs the existing Node and headless Chrome suites.
+- Verification — Both test steps succeeded in the [branch push](https://github.com/shreearchita/build-failure-explainer/actions/runs/52138518966) and [pull request](https://github.com/shreearchita/build-failure-explainer/actions/runs/52138524146) runs. Pushed the verified commit 2a67a93 to main, which merged [PR 1](https://github.com/shreearchita/build-failure-explainer/pull/1). The [main push](https://github.com/shreearchita/build-failure-explainer/actions/runs/52138618608) also passed both steps.
