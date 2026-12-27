@@ -1,5 +1,7 @@
 # Build Failure Explainer
 
+[Open the live app](https://shreearchita.github.io/build-failure-explainer/)
+
 Paste a Jenkins Java/Maven console log or choose a local text file. The app identifies a likely failure, suggests what to check and cites the exact masked lines behind each conclusion.
 
 **Use only synthetic or open-source logs. Never submit company data.** The app processes logs in browser memory without sending them to a server or model. Pattern-based masking can miss sensitive values.
