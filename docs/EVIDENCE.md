@@ -104,3 +104,11 @@ Ran node --test tests/benchmark.test.mjs tests/review.test.mjs with AUDIT=1. All
 - Reasoning effort — Medium recommended. Actual setting unverified.
 - Why — Help readers reproduce the checks and distinguish the initial score from the rerun on known cases.
 - Outcome — Verified README file links and served the page, stylesheet and three JavaScript modules over loopback with Python 3.12.3. All five assets returned HTTP 200 with the expected content types. Reran all five Node tests and the headless Chrome checks successfully. The rerun remained 35/35 with 36 exact citations. Document awaits approval.
+
+## Ship
+
+- Task — After Document approval, checked publication readiness and attempted GitHub authentication for shreearchita/build-failure-explainer.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — High recommended. Actual setting unverified.
+- Why — Verify repository access and avoid exposing the local commit email before public publication.
+- Outcome — GitHub returned HTTP 401 for the saved credential and Git rejected authentication. Device sign-in did not return a code during the checks. The local history uses an email not listed on the public profile. Publication, Pages deployment and live input checks are pending.
