@@ -76,9 +76,72 @@ async function checkChrome(profile, url) {
       const { result } = await send('Runtime.evaluate', {
         expression: 'document.body?.dataset.test'
       }, sessionId);
-      if (result.value) return result.value;
+      if (result.value) {
+        assert.equal(result.value, 'passed-35');
+        break;
+      }
       await new Promise(resolve => setTimeout(resolve, 50));
     }
+    const evaluate = async expression => {
+      const { result, exceptionDetails } = await send('Runtime.evaluate', {
+        expression, returnByValue: true
+      }, sessionId);
+      assert.ok(!exceptionDetails, 'Browser evaluation failed');
+      return result.value;
+    };
+    async function key(key, code, windowsVirtualKeyCode, modifiers = 0) {
+      for (const type of ['keyDown', 'keyUp']) {
+        const text = type === 'keyDown' && key === 'Enter' ? '\r' : type === 'keyDown' && key === ' ' ? ' ' : '';
+        await send('Input.dispatchKeyEvent', { type, key, code, text, windowsVirtualKeyCode, modifiers }, sessionId);
+      }
+    }
+    async function tab(expected, reverse = false) {
+      await key('Tab', 'Tab', 9, reverse ? 8 : 0);
+      const focus = await evaluate('document.activeElement.id || document.activeElement.localName');
+      assert.equal(focus, expected);
+      assert.ok(await evaluate('document.activeElement.matches(":focus-visible")'), expected);
+    }
+    await evaluate(String.raw`(() => {
+      const data = new DataTransfer();
+      data.setData('text/plain', '[ERROR] /src/Long.java:[1,7] cannot find symbol ' + 'X'.repeat(400) + '\n[INFO] Running'.repeat(50));
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, cancelable: true }));
+    })()`);
+    await tab('paste');
+    await tab('file');
+    await tab('clear');
+    await tab('summary');
+    await key('Enter', 'Enter', 13);
+    assert.ok(await evaluate('document.querySelector("details").open'));
+    for (const width of [320, 390, 768]) {
+      await send('Emulation.setDeviceMetricsOverride', {
+        width, height: 800, deviceScaleFactor: 1, mobile: true
+      }, sessionId);
+      const layout = await evaluate(`({
+        width: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+        excerpt: document.querySelector('code').clientWidth,
+        preview: document.querySelector('pre').clientWidth,
+        clear: document.querySelector('#clear').getBoundingClientRect().width,
+        file: document.querySelector('#file').getBoundingClientRect().width
+      })`);
+      if (width <= 390) assert.ok(layout.excerpt >= width - 96, 'Narrow evidence column');
+      assert.ok(layout.clear >= 44 && layout.file <= width, 'Control widths');
+      assert.equal(layout.width, width);
+      assert.equal(layout.scroll, width);
+    }
+    await tab('preview');
+    await key('End', 'End', 35);
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (await evaluate('document.querySelector("pre").scrollTop > 0')) break;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    assert.ok(await evaluate('document.querySelector("pre").scrollTop > 0'), 'Keyboard scroll');
+    await tab('summary', true);
+    await tab('clear', true);
+    await key(' ', 'Space', 32);
+    assert.ok(await evaluate('document.querySelector("#result").hidden'));
+    console.log('Keyboard and narrow layout checks passed at 320, 390 and 768 CSS pixels.');
+    return 'passed-35';
   } finally {
     if (browser.exitCode === null && browser.signalCode === null && browser.pid) {
       const exited = once(browser, 'exit');

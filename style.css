@@ -108,3 +108,27 @@ pre {
   max-height: 24rem;
   overflow: auto;
 }
+:focus-visible {
+  outline: 3px solid #0a607a;
+  outline-offset: 3px;
+}
+
+summary {
+  padding-block: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  main {
+    margin-block: 1rem;
+  }
+
+  #evidence > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+  }
+}
