@@ -16,3 +16,11 @@ The organiser has yet to officially confirm the eight stages. The user supplied 
 - Reasoning effort — Medium recommended. Actual setting unverified.
 - Why — Define how to handle ambiguous diagnostics and verify privacy and citation accuracy within one month.
 - Outcome — Drafted docs/PLAN.md for approval. Implementation and benchmark runs are pending.
+
+## Build
+
+- Task — Implemented shared paste and UTF-8 file input, masking and a numbered preview after Plan approval.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — High recommended. Actual setting unverified.
+- Why — Keep raw input transient and preserve line references for later diagnosis.
+- Outcome — Node syntax and synthetic checks passed for input parity, mixed line endings, blank lines, masking examples, invalid UTF-8, clearing and stale file reads. Control checks used simulated DOM events. Browser verification and the benchmark remain pending. Pattern matching cannot identify arbitrary unlabeled secrets. Build remains open for diagnosis and results.
