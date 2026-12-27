@@ -1,0 +1,110 @@
+body {
+  margin: 0;
+  background: #f6f8fa;
+  color: #152b3d;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 52rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+h1, h2, h3, p {
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+}
+
+button, input::file-selector-button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid #687c90;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+}
+
+#paste {
+  background: #165b65;
+  color: white;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+}
+
+input {
+  max-width: 100%;
+  font: inherit;
+  margin: 0.5rem 0;
+}
+
+#status {
+  margin: 1rem 0;
+}
+
+section {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: white;
+  border: 1px solid #c9d4dc;
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid #c9d4dc;
+}
+
+h2 {
+  color: #165b65;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 1.2rem;
+}
+
+#evidence > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.75rem;
+  background: #eff4f7;
+}
+
+#evidence span {
+  color: #39556b;
+  font-size: 0.875rem;
+}
+
+code, pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, Consolas, monospace;
+}
+
+details {
+  margin-top: 1.5rem;
+}
+
+summary {
+  cursor: pointer;
+  color: #165b65;
+  font-weight: 600;
+}
+
+pre {
+  max-height: 24rem;
+  overflow: auto;
+}
