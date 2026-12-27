@@ -36,3 +36,12 @@ The original [push run](https://github.com/shreearchita/build-failure-explainer/
 The local Codex `turn_context` at line 1290 records **gpt-6.2-sol** with **medium** reasoning effort for this fix. Added rules for Java syntax errors (compile) and `java.lang.OutOfMemoryError` (infra) to [diagnosis.mjs](../diagnosis.mjs). Added separate [regression tests](../tests/review.test.mjs) for compiler diagnostics, JVM memory errors and incidental mentions. The original benchmark fixtures and scoring were unchanged.
 
 The static build, all eight Node tests and the headless Chrome suite passed. The benchmark rerun remained 35/35 with 36 exact citations. The initial 31/35 result stands.
+
+### Deployment and live verification
+
+For commit [a3b56d9](https://github.com/shreearchita/build-failure-explainer/commit/a3b56d9), [GitHub Actions](https://github.com/shreearchita/build-failure-explainer/actions/runs/52141882437) passed the static build, benchmark, regression tests and headless Chrome checks. The [GitHub Pages run](https://github.com/shreearchita/build-failure-explainer/actions/runs/52141880578) successfully deployed the same commit.
+
+On the [live app](https://shreearchita.github.io/build-failure-explainer/), headless Chrome used synthetic paste and file-selection events. Both paths produced identical reports with high confidence and cited the exact diagnostic on line 3. These checks were separate from the benchmark.
+
+- `[ERROR] /src/Cart.java:[12,8] ';' expected` → `compile`. The Java compiler found a syntax error.
+- `java.lang.OutOfMemoryError: Java heap space` → `infra`. The JVM could not allocate the memory it needed.
