@@ -32,3 +32,45 @@ The organiser has yet to officially confirm the eight stages. The user supplied 
 - Reasoning effort — High recommended for Build. Actual setting unverified.
 - Why — Help developers verify the cause and suggested fix against the original diagnostic. Competing categories return unknown with evidence from each category.
 - Outcome — Node checks passed for synthetic examples of all seven categories, input parity, masked citations, competing diagnostics, summary precedence, empty input and a final success status. Headless Chrome with synthetic paste and file events confirmed matching reports, exact whitespace, masking, inert markup, citations and clearing. The 35-log benchmark and full browser checks remain pending. Rules cover recognized diagnostics only. Build awaits approval.
+
+## Test
+
+- Task — After Build approval, wrote and labeled 35 synthetic Jenkins Java/Maven excerpts, scored the app and checked the browser UI.
+- Model — GPT-6.2 Sol.
+- Reasoning effort — High recommended. Actual setting unverified.
+- Why — Measure classification accuracy, verify that every diagnostic claim has supporting evidence and check privacy and input parity.
+- Outcome — The benchmark met the agreed thresholds. Test awaits approval.
+
+### Benchmark
+
+The fixtures in tests/fixtures.mjs were written for this project and committed before scoring in 04b9f99. Each includes a category, supporting line numbers and review notes. The same assistant authored the rules and fixtures, so the score describes this synthetic set. No rules were changed during Test.
+
+Run node --test tests/benchmark.test.mjs with Node 26.15.0. Set AUDIT=1 to print each explanation, suggested fix and excerpt for review. The initial run and repeat produced the same score.
+
+| Category | Correct | Total |
+| --- | ---: | ---: |
+| Compile | 4 | 5 |
+| Test | 4 | 5 |
+| Dependency | 5 | 5 |
+| Config | 5 | 5 |
+| Infra | 4 | 5 |
+| Timeout | 4 | 5 |
+| Unknown | 5 | 5 |
+| **Overall** | **31** | **35** |
+
+Accuracy was 88.6% against the 80% target. All five expected unknowns returned unknown. Four logs with specific diagnostics also returned unknown.
+
+- C4 — Java type mismatch.
+- T5 — Surefire reported one error and zero assertion failures.
+- I5 — Disk space exhausted.
+- L5 — Test deadline exceeded.
+
+All 36 returned excerpts matched the independently prepared masked source at their reported line numbers. All 31 correct classifications cited the preselected supporting lines. I reviewed all 35 reports against the excerpts. The cited lines supported the displayed claims and suggested checks. For the four misses, the cited summaries supported only the limited statement that the build status gives no specific cause. The app missed the actionable line in each case.
+
+### Browser checks
+
+Run node tests/browser.mjs with CHROME_BIN set to the Chrome executable. Headless Chrome 159.0.8154.113 ran against a loopback server with a temporary profile. The first runner captured an unfinished file read. After switching to an explicit completion signal, two runs passed.
+
+All 35 synthetic paste and file event pairs produced identical reports. Each report included the required fields and exact masked evidence. Checks covered credentials, tokens, email, IPv4, IPv6, inert markup, invalid UTF-8, empty input, replacement and clearing. The Node checks also covered multiline private keys. The browser observed no additional page resource requests after loading and no entries in local or session storage, cookies, IndexedDB or Cache Storage at the end of the run.
+
+The browser checks used synthetic DOM events. Native clipboard permissions, the operating system file picker and other browsers remain unverified. The masking samples cannot establish coverage of arbitrary secrets.
