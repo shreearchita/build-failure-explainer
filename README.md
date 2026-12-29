@@ -39,10 +39,12 @@ The rules cover `compile`, `test`, `dependency`, `config`, `infra` and `timeout`
 
 Confidence describes the evidence. **High** means a specific diagnostic matched. **Medium** means the category is clear but the underlying cause needs investigation. **Low** accompanies `unknown`. The labels express evidence strength without estimating a probability.
 
+The app ignores shell traces that echo or print diagnostics. When a Jenkins retry is followed by Maven success, a later unexplained failure returns `unknown` with the retry, success and failure lines. A new diagnostic after the retry can still identify the cause.
+
 ## Limitations
 
 - Rules target plain-text Jenkins Java/Maven output. They can miss unfamiliar formats or mistake incidental messages for failures. Verify the cited lines before acting.
-- Masking covers common credentials, tokens, email addresses and IP addresses. It can miss unlabeled or unusual secrets and hide adjacent text. Check the source before sharing it.
+- Masking covers common credentials, including XML password elements with attributes, tokens, email addresses and IP addresses such as IPv6 immediately after host:. It can miss unlabeled or unusual secrets and hide adjacent text. Check the source before sharing it.
 - The app reads the full log into memory. Large files may slow the browser. Jenkins access, report storage and automatic fixes are outside the app’s scope.
 - Browser checks used headless Chrome with synthetic input events. Native clipboard permissions, file dialogs, physical mobile devices and screen readers remain unverified.
 
@@ -56,6 +58,8 @@ Confidence describes the evidence. **High** means a specific diagnostic matched.
 | Review rerun | 35/35 (100%) | 5/5 | 36/36 |
 
 The initial run exceeded the 80% target. It missed a Java type mismatch, a test exception, disk exhaustion and a test deadline. Review added rules for those cases and reused the same fixtures. The second score measures regression coverage on the known cases. See the [evidence record](docs/EVIDENCE.md) for the breakdown and checks.
+
+A separate review of 19 new synthetic logs exposed two masking gaps and two misleading diagnoses. The fixes passed regression tests and local Chrome checks for both input paths. Five unfamiliar diagnostics still returned `unknown`. Codex used **gpt-6.2-sol** with **medium** reasoning effort for the review and fixes, as recorded in the [evidence pack](docs/EVIDENCE.md#masking-and-diagnosis-follow-up).
 
 ## Reproduce the checks
 

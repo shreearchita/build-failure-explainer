@@ -45,3 +45,14 @@ On the [live app](https://shreearchita.github.io/build-failure-explainer/), head
 
 - `[ERROR] /src/Cart.java:[12,8] ';' expected` → `compile`. The Java compiler found a syntax error.
 - `java.lang.OutOfMemoryError: Java heap space` → `infra`. The JVM could not allocate the memory it needed.
+
+## Masking and diagnosis follow-up
+
+The local Codex session recorded **gpt-6.2-sol** with **medium** reasoning effort for the review and approved changes. The project JSONL records at lines 1461 and 1505 contain the respective `turn_context` settings. The corresponding requests follow on lines 1462 and 1506.
+
+I checked 19 new synthetic Jenkins logs outside the benchmark. Paste and file input agreed on all 19. Two cases exposed values in the full preview and two produced misleading high-confidence diagnoses. The following changes addressed those findings.
+
+- `1d88269` masks XML credentials with attributes and IPv6 addresses immediately after `host:`. Regression checks cover multiline elements, self-closing tags, adjacent text and exact masked citations.
+- `bcc4ade` ignores shell traces that print diagnostics and handles a successful Maven retry before an unexplained failure. The report cites the retry, success and later failure. Tests cover failed retries, separate stages and later diagnostics.
+
+The same 19 logs were checked again. Local headless Chrome confirmed both input paths hid the two exposed values and returned `unknown` for the two misleading diagnoses. Five unfamiliar diagnostics still returned `unknown`. The original fixtures and scores remain unchanged. See the [regression tests](../tests/review.test.mjs).
