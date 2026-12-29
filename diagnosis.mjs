@@ -122,11 +122,26 @@ export function diagnose(lines) {
   const matches = new Map();
   let summary;
   let success;
+  let retry;
+  let recovered;
+  const stageMatches = new Set();
   let first;
   for (const line of lines) {
     const text = line.text.trim().replace(/^(?:\[\d{2}:\d{2}:\d{2}(?:\.\d+)?\]\s*)+/, '');
     if (!text) continue;
     first ??= line;
+    if (/^\++\s+(?:echo|printf)\b/.test(text)) continue;
+    if (/^\[Pipeline\]\s+(?:stage|parallel)\b/i.test(text)) {
+      retry = undefined;
+      stageMatches.clear();
+    }
+    if (/^\[Pipeline\]\s+retry\s*$/i.test(text)) retry = line;
+    if (retry && /^(?:\[INFO\]\s+)?BUILD SUCCESS\s*$/i.test(text)) {
+      for (const category of stageMatches) matches.delete(category);
+      stageMatches.clear();
+      recovered = [retry, line];
+      retry = undefined;
+    }
     if (/^(?:\[INFO\]\s+)?BUILD FAILURE\b|^Finished: (?:FAILURE|ABORTED)|^ERROR: script returned exit code \d+/i.test(text)) {
       summary = line;
     }
@@ -135,6 +150,7 @@ export function diagnose(lines) {
       if (!rule.pattern.test(text)) continue;
       const previous = matches.get(rule.category);
       if (!previous || (previous.confidence === 'medium' && !rule.confidence)) {
+        stageMatches.add(rule.category);
         matches.set(rule.category, {
           category: rule.category,
           cause: rule.cause,
@@ -154,6 +170,10 @@ export function diagnose(lines) {
   if (candidates.length > 1) {
     const evidence = candidates.map(candidate => candidate.evidence[0]);
     return unknown('The log contains competing failure signals. The primary cause is unclear.', evidence);
+  }
+  if (recovered && summary && summary.number > recovered[1].number) {
+    return unknown('Maven reported success after a retry. The later failure has no specific diagnostic.',
+      [...recovered, summary]);
   }
   if (summary) return unknown('The build status gives no specific cause.', [summary]);
   if (first) return unknown('No specific failure matched the available rules.', [first]);

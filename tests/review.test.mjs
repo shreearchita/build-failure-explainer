@@ -119,3 +119,49 @@ test('mask attributed XML credentials and host-prefixed IPv6 for both inputs', a
     assert.deepEqual(diagnose(lines).evidence, [expected[8]]);
   }
 });
+
+test('ignore shell traces that print compiler diagnostics', () => {
+  for (const command of [
+    '+ echo "Example.java:4: error: cannot find symbol"',
+    '[08:01:02] + printf "Demo.java:8: error: package demo does not exist"'
+  ]) {
+    const result = diagnose(prepareLog(command + '\nERROR: script returned exit code 7'));
+    assert.equal(result.category, 'unknown');
+    assert.equal(result.confidence, 'low');
+    assert.deepEqual(result.evidence, [{ number: 2, text: 'ERROR: script returned exit code 7' }]);
+  }
+});
+
+test('cite the successful retry and later failure instead of blaming the earlier error', () => {
+  const lines = prepareLog([
+    '[ERROR] Could not find artifact demo:retry:jar:3 in central',
+    '[Pipeline] retry',
+    '[INFO] BUILD SUCCESS',
+    'ERROR: script returned exit code 2',
+    'Finished: FAILURE'
+  ].join('\n'));
+  const result = diagnose(lines);
+  assert.equal(result.category, 'unknown');
+  assert.equal(result.confidence, 'low');
+  assert.deepEqual(result.evidence, [lines[1], lines[2], lines[4]]);
+});
+
+test('preserve failures without a successful retry and diagnostics in other stages', () => {
+  const error = '[ERROR] Could not find artifact demo:retry:jar:3 in central';
+  const retry = '[Pipeline] retry';
+  const success = '[INFO] BUILD SUCCESS';
+  const failure = 'Finished: FAILURE';
+  const compile = '[ERROR] /src/App.java:[4,1] cannot find symbol';
+  for (const sequence of [
+    [error, retry, failure],
+    [error, success, failure],
+    [error, '[Pipeline] stage', retry, success, failure]
+  ]) {
+    const result = diagnose(prepareLog(sequence.join('\n')));
+    assert.equal(result.category, 'dependency');
+    assert.deepEqual(result.evidence, [{ number: 1, text: error }]);
+  }
+  const later = diagnose(prepareLog([error, retry, success, compile, failure].join('\n')));
+  assert.equal(later.category, 'compile');
+  assert.deepEqual(later.evidence, [{ number: 4, text: compile }]);
+});
