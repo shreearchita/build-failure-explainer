@@ -56,3 +56,16 @@ I checked 19 new synthetic Jenkins logs outside the benchmark. Paste and file in
 - `bcc4ade` ignores shell traces that print diagnostics and handles a successful Maven retry before an unexplained failure. The report cites the retry, success and later failure. Tests cover failed retries, separate stages and later diagnostics.
 
 The same 19 logs were checked again. Local headless Chrome confirmed both input paths hid the two exposed values and returned `unknown` for the two misleading diagnoses. Five unfamiliar diagnostics still returned `unknown`. The original fixtures and scores remain unchanged. See the [regression tests](../tests/review.test.mjs).
+
+### PR #2 merge and live verification
+
+[PR #2](https://github.com/shreearchita/build-failure-explainer/pull/2) merged into main as [0a09b71](https://github.com/shreearchita/build-failure-explainer/commit/0a09b71c8119262a8498ae5c05bdab3806368079). [GitHub Actions](https://github.com/shreearchita/build-failure-explainer/actions/runs/52556985512) passed the static build, benchmark, regression tests and headless Chrome checks. [GitHub Pages](https://github.com/shreearchita/build-failure-explainer/actions/runs/52556982931) deployed the same commit successfully.
+
+I retested all four fixes on the [live app](https://shreearchita.github.io/build-failure-explainer/) in headless Chrome using synthetic paste and UTF-8 file-selection events. Both paths passed every case and produced identical reports with exact citations.
+
+- XML password with an attribute — Both previews showed `[REDACTED]` on line 2. The password was absent from the report.
+- IPv6 immediately after `host:` — Both previews showed `host:[REDACTED]` on line 2. The address was absent from the report.
+- Shell command echoing a compiler error — Both paths returned `unknown` with low confidence and cited `Finished: FAILURE` on line 3.
+- Dependency error followed by a successful retry and an unexplained failure — Both paths returned `unknown` with low confidence and cited `[Pipeline] retry` on line 3, `[INFO] BUILD SUCCESS` on line 4 and `Finished: FAILURE` on line 6.
+
+These live checks were separate from the original benchmark.
