@@ -4,11 +4,11 @@ const credentialName = String.raw`[\w.-]*(?:password|passwd|pwd|secret|token|api
 const assignment = String.raw`(?:\b${credentialName}["']?[ \t]*[:=][ \t]*|--${credentialName}[ \t]+)`;
 const credentials = new RegExp('(' + assignment + ')' + String.raw`(?:(?:Bearer|Basic)[ \t]+)?(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s]+)`, 'gi');
 const blockSecret = new RegExp(assignment + String.raw`[|>][-+]?[ \t]*(?:\r\n|\r|\n)(?:[ \t]+[^\r\n]*(?:\r\n|\r|\n|$))+`, 'gi');
-const xmlSecret = new RegExp(String.raw`<(${credentialName})>[\s\S]*?(?:</\1>|$)`, 'gi');
+const xmlSecret = new RegExp(String.raw`<(${credentialName})(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*(?:/>|>[\s\S]*?(?:</\1\s*>|$))`, 'gi');
 const tokens = /\b(?:Bearer|Basic)\s+[A-Za-z0-9+/_.=-]+|\b(?:gh[pousr]_|github_pat_|glpat-|xox[baprs]-|sk-)[\w-]+|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\beyJ[\w-]+\.[\w-]+\.[\w-]+/gi;
 const email = /[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)*/g;
 const ipv4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
-const ipv6 = /(?<![\w:])(?:[a-f\d]{0,4}:){2,8}[a-f\d]{0,4}(?:\.\d{1,3}){0,3}(?:%[\w.-]+)?(?![\w:])/gi;
+const ipv6 = /(?:(?<![\w:])|(?<=\bhost:))(?:[a-f\d]{0,4}:){2,8}[a-f\d]{0,4}(?:\.\d{1,3}){0,3}(?:%[\w.-]+)?(?![\w:])/gi;
 
 function maskAddress(address) {
   return address.includes('::') || address.split(':').length + (address.includes('.') ? 1 : 0) === 8 ? mask : address;

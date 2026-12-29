@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { prepareLog } from '../input.mjs';
+import { prepareLog, readLog } from '../input.mjs';
 import { diagnose } from '../diagnosis.mjs';
 
 test('recognize specific failures without relying on the build summary', () => {
@@ -89,4 +89,33 @@ test('ignore incidental mentions of syntax and memory errors', () => {
     'Finished: FAILURE'
   ].join('\n');
   assert.equal(diagnose(prepareLog(raw)).category, 'unknown');
+});
+
+test('mask attributed XML credentials and host-prefixed IPv6 for both inputs', async () => {
+  const raw = [
+    '[INFO] <password type="text">demo-only-123</password> ready',
+    '[INFO] host:2001:db8::7 and client=192.0.2.44',
+    '<password type="text" label="a>b">',
+    'synthetic-value',
+    '</password>',
+    '[INFO] host:::1',
+    '[INFO] Method::reference and demo:library:jar:1',
+    '[INFO] <password enabled="false"/> next',
+    '[ERROR] /src/App.java:[2,7] cannot find symbol host:2001:db8::3'
+  ].join('\r\n');
+  const expected = [
+    '[INFO] [REDACTED] ready',
+    '[INFO] host:[REDACTED] and client=[REDACTED]',
+    '[REDACTED]',
+    '[REDACTED]',
+    '[REDACTED]',
+    '[INFO] host:[REDACTED]',
+    '[INFO] Method::reference and demo:library:jar:1',
+    '[INFO] [REDACTED] next',
+    '[ERROR] /src/App.java:[2,7] cannot find symbol host:[REDACTED]'
+  ].map((text, index) => ({ number: index + 1, text }));
+  for (const lines of [prepareLog(raw), await readLog(new Blob([raw]))]) {
+    assert.deepEqual(lines, expected);
+    assert.deepEqual(diagnose(lines).evidence, [expected[8]]);
+  }
 });
